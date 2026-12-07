@@ -1,0 +1,114 @@
+# Barmodoro
+
+A small Pomodoro timer that lives in the macOS menu bar.
+
+Free and open source. No account, no ads, no network access.
+
+<img src="docs/images/menubar.png" alt="Barmodoro in the menu bar" width="90">
+
+## Features
+
+- Countdown in the menu bar, with 🍅 for work and ☕ for breaks
+- Work, short break and long break lengths from 1 to 180 minutes
+- Long break after every 2 to 10 work sessions
+- Optional auto-start of the next timer
+- Alert sound with its own volume, or no sound at all
+- Optional notification banner
+- Optional icon-only menu bar item
+- Launch at login
+
+## Install
+
+Barmodoro is built from source. It takes about a minute.
+
+You need macOS 13 or later and the Xcode Command Line Tools (`xcode-select --install`).
+
+```bash
+git clone https://github.com/Jun-Araki/barmodoro.git
+cd barmodoro
+./build.sh
+cp -R build/Barmodoro.app /Applications/
+open /Applications/Barmodoro.app
+```
+
+There is no prebuilt download. A downloaded app must be notarized by Apple to pass Gatekeeper, and this project is not. An app you build yourself runs without that step.
+
+## Usage
+
+Click the timer in the menu bar.
+
+<img src="docs/images/menu.png" alt="Menu" width="253">
+
+| Item | Shortcut | What it does |
+|---|---|---|
+| Start / Pause | ⌘S | Starts or pauses the current timer |
+| Skip | ⌘K | Jumps to the next work session or break |
+| Reset | ⌘R | Goes back to the first work session |
+| Settings… | ⌘, | Opens the settings window |
+| Quit Barmodoro | ⌘Q | Quits the app |
+
+The shortcuts work while the menu is open.
+
+When a timer ends, Barmodoro plays the alert sound and shows a notification. The next timer waits for you to press Start unless auto-start is on.
+
+## Settings
+
+<img src="docs/images/settings.png" alt="Settings window" width="420">
+
+| Setting | Default | Notes |
+|---|---|---|
+| Work | 25 min | 1 to 180 minutes |
+| Short break | 5 min | 1 to 180 minutes |
+| Long break | 15 min | 1 to 180 minutes |
+| Long break after | 4 work sessions | 2 to 10 |
+| Start the next timer automatically | Off | |
+| Sound | Glass | Choose None for silence |
+| Volume | 100% | Relative to the system volume |
+| Show a notification | On | macOS asks for permission on first launch |
+| Show remaining time in the menu bar | On | Off shows the icon only |
+| Launch at login | Off | |
+
+A new timer length applies to the running timer from its next round.
+
+### Custom sounds
+
+Put an audio file (`.aiff`, `.wav`, `.mp3`, `.m4a` or `.caf`) in `~/Library/Sounds` and restart Barmodoro. It then appears in the Sound list.
+
+### Notifications
+
+If no banner appears, allow notifications for Barmodoro in System Settings > Notifications. The alert sound does not depend on that permission.
+
+## Uninstall
+
+Quit Barmodoro and delete `/Applications/Barmodoro.app`.
+
+To remove the saved settings too:
+
+```bash
+defaults delete io.github.jun-araki.Barmodoro
+```
+
+## Development
+
+The app is plain Swift (AppKit and SwiftUI) with no dependencies. `build.sh` compiles `Sources/` with `swiftc`.
+
+| File | Role |
+|---|---|
+| `Sources/PomodoroTimer.swift` | The work and break cycle |
+| `Sources/AppDelegate.swift` | Menu bar item, menu, notifications |
+| `Sources/SettingsView.swift` | Settings window |
+| `Sources/Settings.swift` | Saved settings and their defaults |
+| `Sources/AlertSound.swift` | Sound list and playback |
+| `Sources/Screenshots.swift` | Regenerates the README images |
+
+To regenerate the images:
+
+```bash
+build/Barmodoro.app/Contents/MacOS/Barmodoro --capture docs/images
+```
+
+The menu and menu bar images are drawn by the app onto a plain dark backdrop, so they differ slightly from the live look.
+
+## License
+
+[MIT](LICENSE)
