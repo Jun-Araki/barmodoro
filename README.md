@@ -109,6 +109,10 @@ build/Barmodoro.app/Contents/MacOS/Barmodoro --capture docs/images
 
 The menu and menu bar images are drawn by the app onto a plain dark backdrop, so they differ slightly from the live look.
 
+## Background
+
+Why and how it was built, in Japanese: [macOS のメニューバーに置くポモドーロタイマーを自作して OSS にした](https://zenn.dev/jaraki/articles/46a4450e96cb19)
+
 ## License
 
 [MIT](LICENSE)
