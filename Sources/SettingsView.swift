@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.autoStartNext) private var autoStartNext = false
     @AppStorage(SettingsKey.soundName) private var soundName = Settings.defaultSound
     @AppStorage(SettingsKey.soundVolume) private var soundVolume = 1.0
+    @AppStorage(SettingsKey.soundRepeat) private var soundRepeat = Settings.defaultSoundRepeat
     @AppStorage(SettingsKey.showNotification) private var showNotification = true
     @AppStorage(SettingsKey.showTimeInMenuBar) private var showTime = true
     @StateObject private var loginItem = LoginItem()
@@ -33,13 +34,18 @@ struct SettingsView: View {
                         Text(name).tag(name)
                     }
                 }
-                .onChange(of: soundName) { _ in AlertSound.play() }
+                .onChange(of: soundName) { _ in preview() }
 
                 LabeledContent("Volume") {
                     Slider(value: $soundVolume, in: 0...1) { editing in
-                        if !editing { AlertSound.play() }
+                        if !editing { preview() }
                     }
                 }
+                Stepper(
+                    soundRepeat == 1 ? "Play the sound once" : "Play the sound \(soundRepeat) times",
+                    value: $soundRepeat, in: Settings.soundRepeatRange
+                )
+                .onChange(of: soundRepeat) { _ in preview() }
                 Toggle("Show a notification", isOn: $showNotification)
             }
 
@@ -54,6 +60,12 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 420)
         .fixedSize()
+        .onDisappear { AlertSound.stop() }
+    }
+
+    /// Plays the alert exactly as it will sound when a timer ends.
+    private func preview() {
+        AlertSound.play(times: Settings.soundRepeat)
     }
 }
 

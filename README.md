@@ -12,7 +12,7 @@ Free and open source. No account, no ads, no network access.
 - Work, short break and long break lengths from 1 to 180 minutes
 - Long break after every 2 to 10 work sessions
 - Optional auto-start of the next timer
-- Alert sound with its own volume, or no sound at all
+- Alert sound with its own volume, repeated up to 10 times, or no sound at all
 - Optional notification banner
 - Optional icon-only menu bar item
 - Launch at login
@@ -64,6 +64,7 @@ When a timer ends, Barmodoro plays the alert sound and shows a notification. The
 | Start the next timer automatically | Off | |
 | Sound | Glass | Choose None for silence |
 | Volume | 100% | Relative to the system volume |
+| Play the sound | 3 times | 1 to 10. Opening the menu stops it |
 | Show a notification | On | macOS asks for permission on first launch |
 | Show remaining time in the menu bar | On | Off shows the icon only |
 | Launch at login | Off | |

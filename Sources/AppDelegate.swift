@@ -73,6 +73,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         refresh()
     }
 
+    /// Opening the menu silences a repeating alert.
+    func menuWillOpen(_ menu: NSMenu) {
+        AlertSound.stop()
+    }
+
     private func refresh() {
         let total = Int(timer.remaining.rounded(.up))
         let time = String(format: "%02d:%02d", total / 60, total % 60)
@@ -106,7 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     // MARK: - Alerts
 
     private func phaseFinished(_ finished: Phase, next: Phase) {
-        AlertSound.play()
+        AlertSound.play(times: Settings.soundRepeat)
         guard Settings.showNotification else { return }
 
         let content = UNMutableNotificationContent()

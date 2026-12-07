@@ -3,7 +3,7 @@ import AppKit
 enum AlertSound {
     static let none = "None"
 
-    private static var current: NSSound?
+    private static let player = Player()
 
     /// System sounds plus anything the user dropped into ~/Library/Sounds.
     static var available: [String] {
@@ -22,13 +22,41 @@ enum AlertSound {
         return names.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
     }
 
-    /// Plays the chosen sound. Volume is relative to the system output volume.
-    static func play() {
-        current?.stop()
+    /// Plays the chosen sound `times` times in a row. Volume is relative to the system output volume.
+    static func play(times: Int = 1) {
+        player.play(times: times)
+    }
+
+    static func stop() {
+        player.stop()
+    }
+}
+
+private final class Player: NSObject, NSSoundDelegate {
+    private var current: NSSound?
+    private var remaining = 0
+
+    func play(times: Int) {
+        stop()
         let name = Settings.soundName
-        guard name != none, let sound = NSSound(named: name) else { return }
+        guard name != AlertSound.none, let sound = NSSound(named: name) else { return }
         sound.volume = Settings.soundVolume
-        sound.play()
+        sound.delegate = self
+        remaining = max(1, times) - 1
         current = sound
+        sound.play()
+    }
+
+    func stop() {
+        remaining = 0
+        current?.delegate = nil
+        current?.stop()
+        current = nil
+    }
+
+    func sound(_ sound: NSSound, didFinishPlaying finished: Bool) {
+        guard finished, sound === current, remaining > 0 else { return }
+        remaining -= 1
+        sound.play()
     }
 }

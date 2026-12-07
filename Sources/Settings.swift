@@ -40,6 +40,7 @@ enum SettingsKey {
     static let autoStartNext = "autoStartNext"
     static let soundName = "soundName"
     static let soundVolume = "soundVolume"
+    static let soundRepeat = "soundRepeat"
     static let showNotification = "showNotification"
     static let showTimeInMenuBar = "showTimeInMenuBar"
 }
@@ -49,6 +50,8 @@ enum Settings {
     static let sessionsRange = 2...10
     static let defaultSessions = 4
     static let defaultSound = "Glass"
+    static let soundRepeatRange = 1...10
+    static let defaultSoundRepeat = 3
 
     private static let defaults = UserDefaults.standard
 
@@ -61,6 +64,7 @@ enum Settings {
             SettingsKey.autoStartNext: false,
             SettingsKey.soundName: defaultSound,
             SettingsKey.soundVolume: 1.0,
+            SettingsKey.soundRepeat: defaultSoundRepeat,
             SettingsKey.showNotification: true,
             SettingsKey.showTimeInMenuBar: true,
         ])
@@ -80,6 +84,10 @@ enum Settings {
     static var showTimeInMenuBar: Bool { defaults.bool(forKey: SettingsKey.showTimeInMenuBar) }
     static var soundName: String { defaults.string(forKey: SettingsKey.soundName) ?? defaultSound }
     static var soundVolume: Float { Float(min(1, max(0, defaults.double(forKey: SettingsKey.soundVolume)))) }
+
+    static var soundRepeat: Int {
+        clamp(defaults.integer(forKey: SettingsKey.soundRepeat), to: soundRepeatRange)
+    }
 
     private static func clamp(_ value: Int, to range: ClosedRange<Int>) -> Int {
         min(range.upperBound, max(range.lowerBound, value))
