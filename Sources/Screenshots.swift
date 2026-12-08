@@ -2,6 +2,24 @@ import AppKit
 
 /// Development helper behind `--capture <directory>`: saves the README images and quits.
 enum Screenshots {
+    /// The folder given after `--capture`, or nil in normal use.
+    static var directory: String? {
+        let arguments = CommandLine.arguments
+        guard let index = arguments.firstIndex(of: "--capture"), arguments.count > index + 1 else { return nil }
+        return arguments[index + 1]
+    }
+
+    /// Shows default settings in the images without touching the saved ones.
+    /// Values in the argument domain win over saved settings and are never written to disk.
+    /// A setting passed on the command line (`-longBreakEnabled NO`) still wins over the default.
+    static func useDefaultSettingsIfCapturing() {
+        guard directory != nil else { return }
+        let defaults = UserDefaults.standard
+        var values = Settings.defaultValues
+        values.merge(defaults.volatileDomain(forName: UserDefaults.argumentDomain)) { _, passed in passed }
+        defaults.setVolatileDomain(values, forName: UserDefaults.argumentDomain)
+    }
+
     static func run(app: AppDelegate, directory: String) {
         let folder = URL(fileURLWithPath: directory, isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

@@ -10,7 +10,7 @@ Free and open source. No account, no ads, no network access.
 
 - Countdown in the menu bar, with 🍅 for work and ☕ for breaks
 - Work, short break and long break lengths from 1 to 180 minutes
-- Long break after every 2 to 10 work sessions
+- Long break after every 2 to 10 work sessions, or no long break at all
 - Optional auto-start of the next timer
 - Alert sound with its own volume, repeated up to 10 times, or no sound at all
 - Optional notification banner
@@ -59,12 +59,13 @@ When a timer ends, Barmodoro plays the alert sound and shows a notification. The
 |---|---|---|
 | Work | 25 min | 1 to 180 minutes |
 | Short break | 5 min | 1 to 180 minutes |
+| Take a long break | On | Off makes every break a short break |
 | Long break | 15 min | 1 to 180 minutes |
-| Long break after | 4 work sessions | 2 to 10 |
+| Long break after | 4 sessions | 2 to 10 |
 | Start the next timer automatically | Off | |
 | Sound | Glass | Choose None for silence |
 | Volume | 100% | Relative to the system volume |
-| Play the sound | 3 times | 1 to 10. Opening the menu stops it |
+| Repeat | 3 times | 1 to 10. Opening the menu stops it |
 | Show a notification | On | macOS asks for permission on first launch |
 | Show remaining time in the menu bar | On | Off shows the icon only |
 | Launch at login | Off | |
@@ -107,6 +108,8 @@ To regenerate the images:
 ```bash
 build/Barmodoro.app/Contents/MacOS/Barmodoro --capture docs/images
 ```
+
+The images always show the default settings, whatever you have saved.
 
 The menu and menu bar images are drawn by the app onto a plain dark backdrop, so they differ slightly from the live look.
 

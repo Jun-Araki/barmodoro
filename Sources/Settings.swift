@@ -36,6 +36,7 @@ enum SettingsKey {
     static let workMinutes = "workMinutes"
     static let shortBreakMinutes = "shortBreakMinutes"
     static let longBreakMinutes = "longBreakMinutes"
+    static let longBreakEnabled = "longBreakEnabled"
     static let sessionsBeforeLongBreak = "sessionsBeforeLongBreak"
     static let autoStartNext = "autoStartNext"
     static let soundName = "soundName"
@@ -55,20 +56,25 @@ enum Settings {
 
     private static let defaults = UserDefaults.standard
 
+    static let defaultValues: [String: Any] = [
+        SettingsKey.workMinutes: Phase.work.defaultMinutes,
+        SettingsKey.shortBreakMinutes: Phase.shortBreak.defaultMinutes,
+        SettingsKey.longBreakMinutes: Phase.longBreak.defaultMinutes,
+        SettingsKey.longBreakEnabled: true,
+        SettingsKey.sessionsBeforeLongBreak: defaultSessions,
+        SettingsKey.autoStartNext: false,
+        SettingsKey.soundName: defaultSound,
+        SettingsKey.soundVolume: 1.0,
+        SettingsKey.soundRepeat: defaultSoundRepeat,
+        SettingsKey.showNotification: true,
+        SettingsKey.showTimeInMenuBar: true,
+    ]
+
     static func registerDefaults() {
-        defaults.register(defaults: [
-            SettingsKey.workMinutes: Phase.work.defaultMinutes,
-            SettingsKey.shortBreakMinutes: Phase.shortBreak.defaultMinutes,
-            SettingsKey.longBreakMinutes: Phase.longBreak.defaultMinutes,
-            SettingsKey.sessionsBeforeLongBreak: defaultSessions,
-            SettingsKey.autoStartNext: false,
-            SettingsKey.soundName: defaultSound,
-            SettingsKey.soundVolume: 1.0,
-            SettingsKey.soundRepeat: defaultSoundRepeat,
-            SettingsKey.showNotification: true,
-            SettingsKey.showTimeInMenuBar: true,
-        ])
+        defaults.register(defaults: defaultValues)
     }
+
+    static var longBreakEnabled: Bool { defaults.bool(forKey: SettingsKey.longBreakEnabled) }
 
     static func duration(of phase: Phase) -> TimeInterval {
         let minutes = defaults.integer(forKey: phase.minutesKey)

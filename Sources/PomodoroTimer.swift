@@ -4,7 +4,7 @@ import Foundation
 final class PomodoroTimer {
     private(set) var phase: Phase = .work
     private(set) var remaining: TimeInterval = Settings.duration(of: .work)
-    /// Work sessions finished since the last long break.
+    /// Work sessions finished since the last long break, or since the last reset when long breaks are off.
     private(set) var sessionsInCycle = 0
 
     var onChange: () -> Void = {}
@@ -85,7 +85,8 @@ final class PomodoroTimer {
         switch phase {
         case .work:
             sessionsInCycle += 1
-            phase = sessionsInCycle >= Settings.sessionsBeforeLongBreak ? .longBreak : .shortBreak
+            let longBreakDue = Settings.longBreakEnabled && sessionsInCycle >= Settings.sessionsBeforeLongBreak
+            phase = longBreakDue ? .longBreak : .shortBreak
         case .shortBreak:
             phase = .work
         case .longBreak:

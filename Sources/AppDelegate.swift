@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import UserNotifications
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotificationCenterDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate, UNUserNotificationCenterDelegate {
     let timer = PomodoroTimer()
     let menu = NSMenu()
     private(set) var statusItem: NSStatusItem!
@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     // MARK: - Lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Screenshots.useDefaultSettingsIfCapturing()
         Settings.registerDefaults()
         timer.settingsChanged()
 
@@ -38,9 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
 
         refresh()
 
-        if let index = CommandLine.arguments.firstIndex(of: "--capture"),
-           CommandLine.arguments.count > index + 1 {
-            Screenshots.run(app: self, directory: CommandLine.arguments[index + 1])
+        if let directory = Screenshots.directory {
+            Screenshots.run(app: self, directory: directory)
         }
     }
 
@@ -83,7 +83,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         let time = String(format: "%02d:%02d", total / 60, total % 60)
         statusItem.button?.title = Settings.showTimeInMenuBar ? "\(timer.phase.icon) \(time)" : timer.phase.icon
 
-        let session = "Session \(timer.currentSession) of \(Settings.sessionsBeforeLongBreak)"
+        var session = "Session \(timer.currentSession)"
+        if Settings.longBreakEnabled {
+            session += " of \(Settings.sessionsBeforeLongBreak)"
+        }
         infoItem.title = "\(timer.phase.label) · \(time) · \(session)"
         toggleItem.title = timer.isRunning ? "Pause" : "Start"
     }
@@ -97,15 +100,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
 
     @objc func showSettings() {
         if settingsWindow == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
+            let host = NSHostingController(rootView: SettingsView())
+            // The window follows the form when rows appear or disappear.
+            host.sizingOptions = [.preferredContentSize]
+            let window = NSWindow(contentViewController: host)
             window.title = "Barmodoro Settings"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
+            window.delegate = self
             window.center()
             settingsWindow = window
         }
         NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Clicking outside the settings window closes it, like a popover.
+    /// Settings are saved as they change, so nothing is lost.
+    func windowDidResignKey(_ notification: Notification) {
+        guard Screenshots.directory == nil,
+              let window = notification.object as? NSWindow,
+              window === settingsWindow else { return }
+        window.close()
     }
 
     // MARK: - Alerts

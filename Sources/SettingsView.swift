@@ -5,6 +5,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.workMinutes) private var workMinutes = Phase.work.defaultMinutes
     @AppStorage(SettingsKey.shortBreakMinutes) private var shortBreakMinutes = Phase.shortBreak.defaultMinutes
     @AppStorage(SettingsKey.longBreakMinutes) private var longBreakMinutes = Phase.longBreak.defaultMinutes
+    @AppStorage(SettingsKey.longBreakEnabled) private var longBreakEnabled = true
     @AppStorage(SettingsKey.sessionsBeforeLongBreak) private var sessions = Settings.defaultSessions
     @AppStorage(SettingsKey.autoStartNext) private var autoStartNext = false
     @AppStorage(SettingsKey.soundName) private var soundName = Settings.defaultSound
@@ -21,8 +22,11 @@ struct SettingsView: View {
             Section("Timer") {
                 MinutesRow(title: "Work", value: $workMinutes)
                 MinutesRow(title: "Short break", value: $shortBreakMinutes)
-                MinutesRow(title: "Long break", value: $longBreakMinutes)
-                Stepper("Long break after \(sessions) work sessions", value: $sessions, in: Settings.sessionsRange)
+                Toggle("Take a long break", isOn: $longBreakEnabled)
+                if longBreakEnabled {
+                    MinutesRow(title: "Long break", value: $longBreakMinutes)
+                    NumberRow(title: "Long break after", value: $sessions, range: Settings.sessionsRange, unit: "sessions")
+                }
                 Toggle("Start the next timer automatically", isOn: $autoStartNext)
             }
 
@@ -41,11 +45,8 @@ struct SettingsView: View {
                         if !editing { preview() }
                     }
                 }
-                Stepper(
-                    soundRepeat == 1 ? "Play the sound once" : "Play the sound \(soundRepeat) times",
-                    value: $soundRepeat, in: Settings.soundRepeatRange
-                )
-                .onChange(of: soundRepeat) { _ in preview() }
+                NumberRow(title: "Repeat", value: $soundRepeat, range: Settings.soundRepeatRange, unit: "times")
+                    .onChange(of: soundRepeat) { _ in preview() }
                 Toggle("Show a notification", isOn: $showNotification)
             }
 
@@ -72,7 +73,8 @@ struct SettingsView: View {
 /// The app's entry in System Settings > General > Login Items.
 /// A class instead of @State: the @State macro needs full Xcode, and this builds with the Command Line Tools alone.
 private final class LoginItem: ObservableObject {
-    @Published private(set) var isEnabled = SMAppService.mainApp.status == .enabled
+    // README images show the default, off.
+    @Published private(set) var isEnabled = Screenshots.directory == nil && SMAppService.mainApp.status == .enabled
 
     func set(_ enabled: Bool) {
         let service = SMAppService.mainApp
@@ -95,6 +97,18 @@ private struct MinutesRow: View {
     @Binding var value: Int
 
     var body: some View {
+        NumberRow(title: title, value: $value, range: Settings.minutesRange, unit: "min")
+    }
+}
+
+/// A number in its own box with a stepper, so the current value stands out.
+private struct NumberRow: View {
+    let title: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let unit: String
+
+    var body: some View {
         LabeledContent(title) {
             HStack(spacing: 6) {
                 TextField("", value: $value, format: .number)
@@ -102,10 +116,11 @@ private struct MinutesRow: View {
                     .textFieldStyle(.roundedBorder)
                     .multilineTextAlignment(.trailing)
                     .frame(width: 52)
-                Stepper("", value: $value, in: Settings.minutesRange)
+                Stepper("", value: $value, in: range)
                     .labelsHidden()
-                Text("min")
+                Text(unit)
                     .foregroundStyle(.secondary)
+                    .frame(width: 56, alignment: .leading)
             }
         }
     }
