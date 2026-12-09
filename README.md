@@ -43,7 +43,7 @@ Click the timer in the menu bar.
 |---|---|---|
 | Start / Pause | ⌘S | Starts or pauses the current timer |
 | Skip | ⌘K | Jumps to the next work session or break |
-| Reset | ⌘R | Goes back to the first work session |
+| Restart | ⌘R | Starts the first work session again, right away |
 | Settings… | ⌘, | Opens the settings window |
 | Quit Barmodoro | ⌘Q | Quits the app |
 

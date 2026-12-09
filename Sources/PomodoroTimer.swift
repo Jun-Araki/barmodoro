@@ -4,7 +4,7 @@ import Foundation
 final class PomodoroTimer {
     private(set) var phase: Phase = .work
     private(set) var remaining: TimeInterval = Settings.duration(of: .work)
-    /// Work sessions finished since the last long break, or since the last reset when long breaks are off.
+    /// Work sessions finished since the last long break, or since the last restart when long breaks are off.
     private(set) var sessionsInCycle = 0
 
     var onChange: () -> Void = {}
@@ -51,13 +51,13 @@ final class PomodoroTimer {
         if wasRunning { start() } else { onChange() }
     }
 
-    /// Back to a fresh first work session.
-    func reset() {
+    /// Starts a fresh first work session right away.
+    func restart() {
         stopTicker()
         phase = .work
         sessionsInCycle = 0
         enterPhase()
-        onChange()
+        start()
     }
 
     /// A new length applies at once only to a phase that has not been started.

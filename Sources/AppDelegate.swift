@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.addItem(.separator())
         toggleItem = addItem("Start", #selector(toggleTimer), key: "s")
         addItem("Skip", #selector(skip), key: "k")
-        addItem("Reset", #selector(reset), key: "r")
+        addItem("Restart", #selector(restart), key: "r")
         menu.addItem(.separator())
         addItem("Settings…", #selector(showSettings), key: ",")
         addItem("Quit Barmodoro", #selector(quit), key: "q")
@@ -95,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     @objc private func toggleTimer() { timer.toggle() }
     @objc private func skip() { timer.skip() }
-    @objc private func reset() { timer.reset() }
+    @objc private func restart() { timer.restart() }
     @objc private func quit() { NSApp.terminate(nil) }
 
     @objc func showSettings() {
