@@ -55,7 +55,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.addItem(.separator())
         toggleItem = addItem("Start", #selector(toggleTimer), key: "s")
         addItem("Skip", #selector(skip), key: "k")
-        addItem("Restart", #selector(restart), key: "r")
+        addItem("Restart", #selector(restartPhase), key: "r")
+        let startOver = addItem("New Day", #selector(startOver), key: "r")
+        startOver.keyEquivalentModifierMask = [.command, .shift]
         menu.addItem(.separator())
         addItem("Settings…", #selector(showSettings), key: ",")
         addItem("Quit Barmodoro", #selector(quit), key: "q")
@@ -95,7 +97,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     @objc private func toggleTimer() { timer.toggle() }
     @objc private func skip() { timer.skip() }
-    @objc private func restart() { timer.restart() }
+    @objc private func restartPhase() { timer.restartPhase() }
+    @objc private func startOver() { timer.startOver() }
     @objc private func quit() { NSApp.terminate(nil) }
 
     @objc func showSettings() {
