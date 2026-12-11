@@ -37,11 +37,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         center.delegate = self
         center.requestAuthorization(options: [.alert]) { _, _ in }
 
+        // Sleep (lid closed, Apple menu > Sleep, idle sleep) pauses the timer where it is.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.timer.pause()
+        }
+
         refresh()
 
         if let directory = Screenshots.directory {
             Screenshots.run(app: self, directory: directory)
+        } else {
+            // A timer left by a quit or shutdown comes back paused.
+            timer.restore()
         }
+    }
+
+    /// Runs on Quit and on shut down or restart.
+    func applicationWillTerminate(_ notification: Notification) {
+        guard Screenshots.directory == nil else { return }
+        timer.save()
     }
 
     // MARK: - Menu

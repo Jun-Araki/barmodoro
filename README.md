@@ -16,6 +16,7 @@ Free and open source. No account, no ads, no network access.
 - Optional notification banner
 - Optional icon-only menu bar item
 - Launch at login
+- Pauses on sleep, and keeps the timer across quit and shutdown
 
 ## Install
 
@@ -51,6 +52,8 @@ Click the timer in the menu bar.
 The shortcuts work while the menu is open.
 
 When a timer ends, Barmodoro plays the alert sound and shows a notification. The next timer waits for you to press Start unless auto-start is on.
+
+When the Mac goes to sleep, the timer pauses where it is. When you quit Barmodoro or shut down the Mac, it remembers the timer and the session count and brings them back paused. Press Start to carry on.
 
 ## Settings
 

@@ -1,6 +1,6 @@
 import Foundation
 
-enum Phase {
+enum Phase: String {
     case work, shortBreak, longBreak
 
     var label: String {

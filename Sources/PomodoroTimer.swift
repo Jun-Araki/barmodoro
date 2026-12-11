@@ -74,6 +74,41 @@ final class PomodoroTimer {
         }
     }
 
+    // MARK: - Keeping the timer across quit and shutdown
+
+    private static let savedKey = "savedTimer"
+
+    /// Pauses and saves where the timer is, so the next launch picks it up.
+    func save() {
+        pause()
+        UserDefaults.standard.set([
+            "phase": phase.rawValue,
+            "remaining": remaining,
+            "sessionsInCycle": sessionsInCycle,
+            "started": phaseStarted,
+        ], forKey: Self.savedKey)
+    }
+
+    /// Picks up the timer saved by `save()`, paused.
+    func restore() {
+        let defaults = UserDefaults.standard
+        guard let saved = defaults.dictionary(forKey: Self.savedKey) else { return }
+        defaults.removeObject(forKey: Self.savedKey)
+        guard let raw = saved["phase"] as? String, let savedPhase = Phase(rawValue: raw),
+              let left = saved["remaining"] as? Double,
+              let sessions = saved["sessionsInCycle"] as? Int,
+              let started = saved["started"] as? Bool else { return }
+        phase = savedPhase
+        sessionsInCycle = max(0, sessions)
+        if started && left > 0 {
+            phaseStarted = true
+            remaining = left
+        } else {
+            enterPhase()
+        }
+        onChange()
+    }
+
     private func tick() {
         guard let end = endDate else { return }
         remaining = max(0, end.timeIntervalSinceNow)
