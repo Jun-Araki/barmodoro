@@ -68,9 +68,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.autoenablesItems = false
 
         toggleItem = addItem("Start", #selector(toggleTimer), key: "s")
+        addItem("Restart", #selector(restartPhase), key: "r")
         addItem("Skip", #selector(skip), key: "k")
         backItem = addItem("Back", #selector(back), key: "b")
-        addItem("Restart", #selector(restartPhase), key: "r")
         let startOver = addItem("New Day", #selector(startOver), key: "r")
         startOver.keyEquivalentModifierMask = [.command, .shift]
         menu.addItem(.separator())
