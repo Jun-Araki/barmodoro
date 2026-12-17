@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private let infoItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private var toggleItem: NSMenuItem!
+    private var backItem: NSMenuItem!
 
     // MARK: - Lifecycle
 
@@ -66,14 +67,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.delegate = self
         menu.autoenablesItems = false
 
-        infoItem.isEnabled = false
-        menu.addItem(infoItem)
-        menu.addItem(.separator())
         toggleItem = addItem("Start", #selector(toggleTimer), key: "s")
         addItem("Skip", #selector(skip), key: "k")
+        backItem = addItem("Back", #selector(back), key: "b")
         addItem("Restart", #selector(restartPhase), key: "r")
         let startOver = addItem("New Day", #selector(startOver), key: "r")
         startOver.keyEquivalentModifierMask = [.command, .shift]
+        menu.addItem(.separator())
+        infoItem.isEnabled = false
+        menu.addItem(infoItem)
         menu.addItem(.separator())
         addItem("Settings…", #selector(showSettings), key: ",")
         addItem("Quit Barmodoro", #selector(quit), key: "q")
@@ -105,13 +107,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if Settings.longBreakEnabled {
             session += " of \(Settings.sessionsBeforeLongBreak)"
         }
-        infoItem.title = "\(timer.phase.label) · \(time) · \(session)"
+        infoItem.title = "\(timer.phase.label) · \(time) · \(session) · Total \(timer.completedSessions)"
         toggleItem.title = timer.isRunning ? "Pause" : "Start"
+        backItem.isEnabled = timer.canGoBack
     }
 
     // MARK: - Actions
 
     @objc private func toggleTimer() { timer.toggle() }
+    @objc private func back() { timer.back() }
     @objc private func skip() { timer.skip() }
     @objc private func restartPhase() { timer.restartPhase() }
     @objc private func startOver() { timer.startOver() }

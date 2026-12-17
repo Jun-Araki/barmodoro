@@ -61,8 +61,9 @@ enum Screenshots {
         // The frame view (the content view's parent) includes the title bar.
         guard let content = window.contentView else { return }
         let view = content.superview ?? content
-        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds),
-              let canvas = view.bitmapImageRepForCachingDisplay(in: view.bounds),
+        // Always 2x, so the images look the same whichever display the capture runs on.
+        guard let bitmap = retinaBitmap(size: view.bounds.size),
+              let canvas = retinaBitmap(size: view.bounds.size),
               let context = NSGraphicsContext(bitmapImageRep: canvas) else { return }
         view.cacheDisplay(in: view.bounds, to: bitmap)
 
@@ -83,5 +84,17 @@ enum Screenshots {
         } catch {
             print("capture failed: \(error)")
         }
+    }
+
+    /// A bitmap with twice the pixels of `size` points.
+    private static func retinaBitmap(size: NSSize) -> NSBitmapImageRep? {
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        )
+        rep?.size = size
+        return rep
     }
 }

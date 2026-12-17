@@ -7,6 +7,31 @@ final class PomodoroTimer {
     /// Work sessions finished since the last long break, or since the last start over when long breaks are off.
     private(set) var sessionsInCycle = 0
 
+    /// Work sessions that ran to the end since the last New Day.
+    private(set) var completedSessions = 0
+
+    /// Where the timer was before each move to the next phase, newest last. Back pops it.
+    private var history: [(phase: Phase, sessions: Int, completed: Int)] = []
+    private let historyLimit = 50
+
+    var canGoBack: Bool { previous != nil }
+
+    /// Where Back goes: the recorded step, or with nothing recorded (an older version, or the
+    /// record ran out), the step the cycle implies. Nothing before the first work session.
+    private var previous: (phase: Phase, sessions: Int, completed: Int)? {
+        if let last = history.last { return last }
+        switch phase {
+        case .work:
+            // Session 1 of the day, or right after a long break: the cycle cannot tell.
+            guard sessionsInCycle > 0 else { return nil }
+            return (.shortBreak, sessionsInCycle, completedSessions)
+        case .shortBreak, .longBreak:
+            // Whether that work session ran to the end is unknown, so the total is left as it is.
+            guard sessionsInCycle > 0 else { return nil }
+            return (.work, sessionsInCycle - 1, completedSessions)
+        }
+    }
+
     var onChange: () -> Void = {}
     var onFinish: (_ finished: Phase, _ next: Phase) -> Void = { _, _ in }
 
@@ -51,6 +76,20 @@ final class PomodoroTimer {
         if wasRunning { start() } else { onChange() }
     }
 
+    /// Goes back to the previous work session or break, from its full length.
+    /// A work session that had run to the end no longer counts as completed. Keeps running if it was running.
+    func back() {
+        guard let previous = previous else { return }
+        if !history.isEmpty { history.removeLast() }
+        let wasRunning = isRunning
+        stopTicker()
+        phase = previous.phase
+        sessionsInCycle = previous.sessions
+        completedSessions = previous.completed
+        enterPhase()
+        if wasRunning { start() } else { onChange() }
+    }
+
     /// Runs the current work session or break again from its full length, right away.
     func restartPhase() {
         stopTicker()
@@ -58,11 +97,13 @@ final class PomodoroTimer {
         start()
     }
 
-    /// Clears the session count and starts the first work session right away.
+    /// Clears the session count and the totals, and starts the first work session right away.
     func startOver() {
         stopTicker()
         phase = .work
         sessionsInCycle = 0
+        completedSessions = 0
+        history.removeAll()
         enterPhase()
         start()
     }
@@ -86,6 +127,8 @@ final class PomodoroTimer {
             "remaining": remaining,
             "sessionsInCycle": sessionsInCycle,
             "started": phaseStarted,
+            "completedSessions": completedSessions,
+            "history": history.map { ["phase": $0.phase.rawValue, "sessions": $0.sessions, "completed": $0.completed] },
         ], forKey: Self.savedKey)
     }
 
@@ -100,6 +143,14 @@ final class PomodoroTimer {
               let started = saved["started"] as? Bool else { return }
         phase = savedPhase
         sessionsInCycle = max(0, sessions)
+        // Missing in state saved by older versions: start from zero.
+        completedSessions = max(0, saved["completedSessions"] as? Int ?? 0)
+        let entries = saved["history"] as? [[String: Any]] ?? []
+        history = entries.compactMap { entry in
+            guard let raw = entry["phase"] as? String, let p = Phase(rawValue: raw),
+                  let s = entry["sessions"] as? Int, let c = entry["completed"] as? Int else { return nil }
+            return (p, s, c)
+        }
         if started && left > 0 {
             phaseStarted = true
             remaining = left
@@ -117,13 +168,17 @@ final class PomodoroTimer {
             return
         }
         let finished = phase
+        // After advance(), so the history entry holds the count from before this session.
         advance()
+        if finished == .work { completedSessions += 1 }
         onFinish(finished, phase)
         if Settings.autoStartNext { start() } else { onChange() }
     }
 
     private func advance() {
         stopTicker()
+        history.append((phase, sessionsInCycle, completedSessions))
+        if history.count > historyLimit { history.removeFirst() }
         switch phase {
         case .work:
             sessionsInCycle += 1

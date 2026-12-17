@@ -4,11 +4,12 @@ A small Pomodoro timer that lives in the macOS menu bar.
 
 Free and open source. No account, no ads, no network access.
 
-<img src="docs/images/menubar.png" alt="Barmodoro in the menu bar" width="90">
+<img src="docs/images/menubar.png" alt="Barmodoro in the menu bar" width="79">
 
 ## Features
 
 - Countdown in the menu bar, with 🍅 for work and ☕ for breaks
+- Count of finished work sessions since you last started a new day
 - Work, short break and long break lengths from 1 to 180 minutes
 - Long break after every 2 to 10 work sessions, or no long break at all
 - Optional auto-start of the next timer
@@ -38,18 +39,21 @@ There is no prebuilt download. A downloaded app must be notarized by Apple to pa
 
 Click the timer in the menu bar.
 
-<img src="docs/images/menu.png" alt="Menu" width="253">
+<img src="docs/images/menu.png" alt="Menu" width="317">
 
 | Item | Shortcut | What it does |
 |---|---|---|
 | Start / Pause | ⌘S | Starts or pauses the current timer |
 | Skip | ⌘K | Jumps to the next work session or break |
+| Back | ⌘B | Goes back to the previous work session or break, from the start |
 | Restart | ⌘R | Runs the current work session or break again from the start |
 | New Day | ⇧⌘R | Clears the session count and starts the first work session |
 | Settings… | ⌘, | Opens the settings window |
 | Quit Barmodoro | ⌘Q | Quits the app |
 
 The shortcuts work while the menu is open.
+
+The line below New Day shows the current timer and Total, the work sessions that ran to the end since the last New Day.
 
 When a timer ends, Barmodoro plays the alert sound and shows a notification. The next timer waits for you to press Start unless auto-start is on.
 
